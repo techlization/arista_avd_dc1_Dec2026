@@ -1,0 +1,195 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+ethernet_interfaces:
+- name: Ethernet1
+  description: P2P_DC1-Leaf1_Ethernet1
+  shutdown: false
+  mtu: 1500
+  ip_address: 192.168.250.40/31
+  metadata:
+    peer: DC1-Leaf1
+    peer_interface: Ethernet1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+- name: Ethernet2
+  description: P2P_DC1-Leaf2_Ethernet1
+  shutdown: false
+  mtu: 1500
+  ip_address: 192.168.250.44/31
+  metadata:
+    peer: DC1-Leaf2
+    peer_interface: Ethernet1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+- name: Ethernet3
+  description: P2P_DC1-Leaf3_Ethernet1
+  shutdown: false
+  mtu: 1500
+  ip_address: 192.168.250.48/31
+  metadata:
+    peer: DC1-Leaf3
+    peer_interface: Ethernet1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+- name: Ethernet4
+  description: P2P_DC1-Leaf4_Ethernet1
+  shutdown: false
+  mtu: 1500
+  ip_address: 192.168.250.52/31
+  metadata:
+    peer: DC1-Leaf4
+    peer_interface: Ethernet1
+    peer_type: l3leaf
+  switchport:
+    enabled: false
+hostname: DC1-Spine1
+ip_routing: true
+local_users:
+- name: arista
+  privilege: 15
+  role: network-admin
+  sha512_password: $6$arista456$CAHc2NvCTGBKD3ogWl55WgU.0Zxu3vIDIyd1bWP.JU0mCdsBnGgTMg1JravYfMm2n0ZDnGvQOHqfnXyMogyz30
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 51.0.0.1/32
+management_api_http:
+  enable_https: true
+  enable_vrfs:
+  - name: MGMT
+management_interfaces:
+- name: Management1
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: MGMT
+  ip_address: 192.168.99.100/24
+  type: oob
+metadata:
+  is_deployed: true
+  platform: vEOS-lab
+  fabric_name: FABRIC
+  validate_hardware:
+    enabled: false
+prefix_lists:
+- name: PL-LOOPBACKS-EVPN-OVERLAY
+  sequence_numbers:
+  - sequence: 10
+    action: permit 51.0.0.0/24 eq 32
+route_maps:
+- name: RM-CONN-2-BGP
+  sequence_numbers:
+  - sequence: 10
+    type: permit
+    match:
+    - ip address prefix-list PL-LOOPBACKS-EVPN-OVERLAY
+router_bfd:
+  multihop:
+    interval: 300
+    min_rx: 300
+    multiplier: 3
+router_bgp:
+  as: '64524.0'
+  as_notation: asdot
+  router_id: 51.0.0.1
+  maximum_paths:
+    paths: 4
+  bgp:
+    default:
+      ipv4_unicast: false
+  peer_groups:
+  - name: IPv4-UNDERLAY-PEERS
+    metadata:
+      type: ipv4
+    send_community: all
+    maximum_routes: 256000
+  - name: EVPN-OVERLAY-PEERS
+    metadata:
+      type: evpn
+    next_hop_unchanged: true
+    update_source: Loopback0
+    bfd: true
+    ebgp_multihop: 3
+    send_community: all
+    maximum_routes: 0
+  neighbors:
+  - ip_address: 192.168.250.41
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '63524.11'
+    metadata:
+      peer: DC1-Leaf1
+    description: DC1-Leaf1_Ethernet1
+  - ip_address: 192.168.250.45
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '63524.12'
+    metadata:
+      peer: DC1-Leaf2
+    description: DC1-Leaf2_Ethernet1
+  - ip_address: 192.168.250.49
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '63524.13'
+    metadata:
+      peer: DC1-Leaf3
+    description: DC1-Leaf3_Ethernet1
+  - ip_address: 192.168.250.53
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '63524.14'
+    metadata:
+      peer: DC1-Leaf4
+    description: DC1-Leaf4_Ethernet1
+  - ip_address: 51.0.0.11
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '63524.11'
+    metadata:
+      peer: DC1-Leaf1
+    description: DC1-Leaf1_Loopback0
+  - ip_address: 51.0.0.12
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '63524.12'
+    metadata:
+      peer: DC1-Leaf2
+    description: DC1-Leaf2_Loopback0
+  - ip_address: 51.0.0.13
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '63524.13'
+    metadata:
+      peer: DC1-Leaf3
+    description: DC1-Leaf3_Loopback0
+  - ip_address: 51.0.0.14
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '63524.14'
+    metadata:
+      peer: DC1-Leaf4
+    description: DC1-Leaf4_Loopback0
+  redistribute:
+    connected:
+      enabled: true
+      route_map: RM-CONN-2-BGP
+  address_family_evpn:
+    peer_groups:
+    - name: EVPN-OVERLAY-PEERS
+      activate: true
+  address_family_ipv4:
+    peer_groups:
+    - name: IPv4-UNDERLAY-PEERS
+      activate: true
+    - name: EVPN-OVERLAY-PEERS
+      activate: false
+service_routing_protocols_model: multi-agent
+spanning_tree:
+  mode: none
+transceiver_qsfp_default_mode_4x10: true
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vrfs:
+- name: MGMT
+  ip_routing: false

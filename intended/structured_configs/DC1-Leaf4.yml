@@ -1,0 +1,343 @@
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+ethernet_interfaces:
+- name: Ethernet1
+  description: P2P_DC1-Spine1_Ethernet4
+  shutdown: false
+  mtu: 1500
+  ip_address: 192.168.250.53/31
+  metadata:
+    peer: DC1-Spine1
+    peer_interface: Ethernet4
+    peer_type: spine
+  switchport:
+    enabled: false
+- name: Ethernet2
+  description: P2P_DC1-Spine2_Ethernet4
+  shutdown: false
+  mtu: 1500
+  ip_address: 192.168.250.55/31
+  metadata:
+    peer: DC1-Spine2
+    peer_interface: Ethernet4
+    peer_type: spine
+  switchport:
+    enabled: false
+- name: Ethernet8
+  description: SERVER_PC4_T1-VRF1-VL110-10.10.110.20_eth0
+  shutdown: false
+  spanning_tree_portfast: edge
+  metadata:
+    peer: PC4_T1-VRF1-VL110-10.10.110.20
+    peer_interface: eth0
+    peer_type: server
+    peer_key: servers
+  switchport:
+    enabled: true
+    mode: access
+    access_vlan: 110
+- name: Ethernet5
+  description: SERVER_PC5_T1_VR2_VLAN120 10.20.120.10_eth0
+  shutdown: false
+  spanning_tree_portfast: edge
+  metadata:
+    peer: PC5_T1_VR2_VLAN120 10.20.120.10
+    peer_interface: eth0
+    peer_type: server
+    peer_key: servers
+  switchport:
+    enabled: true
+    mode: access
+    access_vlan: 120
+- name: Ethernet6
+  description: SERVER_Temp-Linux-Machine-vlan130_eth1
+  shutdown: false
+  spanning_tree_portfast: edge
+  metadata:
+    peer: Temp-Linux-Machine-vlan130
+    peer_interface: eth1
+    peer_type: server
+    peer_key: servers
+  switchport:
+    enabled: true
+    mode: access
+    access_vlan: 130
+- name: Ethernet7
+  description: SERVER_Test_Jenkins-File9_eth0
+  shutdown: false
+  spanning_tree_portfast: edge
+  metadata:
+    peer: Test_Jenkins-File9
+    peer_interface: eth0
+    peer_type: server
+    peer_key: servers
+  switchport:
+    enabled: true
+    mode: access
+    access_vlan: 120
+hostname: DC1-Leaf4
+ip_igmp_snooping:
+  globally_enabled: true
+ip_routing: true
+ip_virtual_router_mac_address: 00:1c:73:00:00:99
+local_users:
+- name: arista
+  privilege: 15
+  role: network-admin
+  sha512_password: $6$arista456$CAHc2NvCTGBKD3ogWl55WgU.0Zxu3vIDIyd1bWP.JU0mCdsBnGgTMg1JravYfMm2n0ZDnGvQOHqfnXyMogyz30
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 51.0.0.14/32
+- name: Loopback1
+  description: VXLAN_TUNNEL_SOURCE
+  shutdown: false
+  ip_address: 172.16.0.14/32
+management_api_http:
+  enable_https: true
+  enable_vrfs:
+  - name: MGMT
+management_interfaces:
+- name: Management1
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: MGMT
+  ip_address: 192.168.99.14/24
+  type: oob
+metadata:
+  is_deployed: true
+  platform: vEOS-lab
+  fabric_name: FABRIC
+  validate_hardware:
+    enabled: false
+prefix_lists:
+- name: PL-LOOPBACKS-EVPN-OVERLAY
+  sequence_numbers:
+  - sequence: 10
+    action: permit 51.0.0.0/24 eq 32
+  - sequence: 20
+    action: permit 172.16.0.0/24 eq 32
+route_maps:
+- name: RM-CONN-2-BGP
+  sequence_numbers:
+  - sequence: 10
+    type: permit
+    match:
+    - ip address prefix-list PL-LOOPBACKS-EVPN-OVERLAY
+router_bfd:
+  multihop:
+    interval: 300
+    min_rx: 300
+    multiplier: 3
+router_bgp:
+  as: '63524.14'
+  as_notation: asdot
+  router_id: 51.0.0.14
+  maximum_paths:
+    paths: 4
+  bgp:
+    default:
+      ipv4_unicast: false
+  peer_groups:
+  - name: IPv4-UNDERLAY-PEERS
+    metadata:
+      type: ipv4
+    send_community: all
+    maximum_routes: 256000
+  - name: EVPN-OVERLAY-PEERS
+    metadata:
+      type: evpn
+    update_source: Loopback0
+    bfd: true
+    ebgp_multihop: 3
+    send_community: all
+    maximum_routes: 0
+  neighbors:
+  - ip_address: 192.168.250.52
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '64524.0'
+    metadata:
+      peer: DC1-Spine1
+    description: DC1-Spine1_Ethernet4
+  - ip_address: 192.168.250.54
+    peer_group: IPv4-UNDERLAY-PEERS
+    remote_as: '64524.0'
+    metadata:
+      peer: DC1-Spine2
+    description: DC1-Spine2_Ethernet4
+  - ip_address: 51.0.0.1
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '64524.0'
+    metadata:
+      peer: DC1-Spine1
+    description: DC1-Spine1_Loopback0
+  - ip_address: 51.0.0.2
+    peer_group: EVPN-OVERLAY-PEERS
+    remote_as: '64524.0'
+    metadata:
+      peer: DC1-Spine2
+    description: DC1-Spine2_Loopback0
+  redistribute:
+    connected:
+      enabled: true
+      route_map: RM-CONN-2-BGP
+  vlans:
+  - id: 110
+    metadata:
+      tenants:
+      - Tenant1
+    rd: 51.0.0.14:10110
+    route_targets:
+      both:
+      - 10110:10110
+    redistribute_routes:
+    - learned
+  - id: 130
+    metadata:
+      tenants:
+      - Tenant1
+    rd: 51.0.0.14:10130
+    route_targets:
+      both:
+      - 10130:10130
+    redistribute_routes:
+    - learned
+  - id: 120
+    metadata:
+      tenants:
+      - Tenant1
+    rd: 51.0.0.14:10120
+    route_targets:
+      both:
+      - 10120:10120
+    redistribute_routes:
+    - learned
+  address_family_evpn:
+    peer_groups:
+    - name: EVPN-OVERLAY-PEERS
+      activate: true
+  address_family_ipv4:
+    peer_groups:
+    - name: IPv4-UNDERLAY-PEERS
+      activate: true
+    - name: EVPN-OVERLAY-PEERS
+      activate: false
+  vrfs:
+  - name: Tenant1_VRF1
+    rd: 51.0.0.14:50111
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - 50111:50111
+      export:
+      - address_family: evpn
+        route_targets:
+        - 50111:50111
+    router_id: 51.0.0.14
+    redistribute:
+      connected:
+        enabled: true
+  - name: Tenant1_VRF2
+    rd: 51.0.0.14:50112
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - 50112:50112
+      export:
+      - address_family: evpn
+        route_targets:
+        - 50112:50112
+    router_id: 51.0.0.14
+    redistribute:
+      connected:
+        enabled: true
+service_routing_protocols_model: multi-agent
+spanning_tree:
+  mode: mstp
+  mst_instances:
+  - id: '0'
+    priority: 4096
+transceiver_qsfp_default_mode_4x10: true
+vlan_interfaces:
+- name: Vlan110
+  description: USERS_T1_VR1_VLAN110
+  shutdown: false
+  vrf: Tenant1_VRF1
+  ip_address_virtual: 10.10.110.1/24
+  metadata:
+    tenants:
+    - Tenant1
+- name: Vlan130
+  description: USERS_T1_VR1_VLAN130
+  shutdown: false
+  vrf: Tenant1_VRF1
+  ip_address_virtual: 10.10.130.1/24
+  metadata:
+    tenants:
+    - Tenant1
+- name: Vlan120
+  description: USERS_T1_VR2_VLAN120
+  shutdown: false
+  vrf: Tenant1_VRF2
+  ip_address_virtual: 10.20.120.1/24
+  metadata:
+    tenants:
+    - Tenant1
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 1006
+    ending: 1199
+vlans:
+- id: 110
+  name: USERS_T1_VR1_VLAN110
+  metadata:
+    tenants:
+    - Tenant1
+- id: 130
+  name: USERS_T1_VR1_VLAN130
+  metadata:
+    tenants:
+    - Tenant1
+- id: 120
+  name: USERS_T1_VR2_VLAN120
+  metadata:
+    tenants:
+    - Tenant1
+vrfs:
+- name: MGMT
+  ip_routing: false
+- name: Tenant1_VRF1
+  ip_routing: true
+  metadata:
+    tenants:
+    - Tenant1
+- name: Tenant1_VRF2
+  ip_routing: true
+  metadata:
+    tenants:
+    - Tenant1
+vxlan_interface:
+  vxlan1:
+    description: DC1-Leaf4_VTEP
+    vxlan:
+      source_interface: Loopback1
+      udp_port: 4789
+      vlans:
+      - id: 110
+        vni: 10110
+      - id: 130
+        vni: 10130
+      - id: 120
+        vni: 10120
+      vrfs:
+      - name: Tenant1_VRF1
+        vni: 50111
+      - name: Tenant1_VRF2
+        vni: 50112

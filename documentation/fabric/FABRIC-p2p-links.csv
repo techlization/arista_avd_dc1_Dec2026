@@ -1,0 +1,9 @@
+Type,Node,Serial Number,Node Interface,Leaf IP Address,Peer Type,Peer Node,Peer Serial Number,Peer Interface,Peer IP Address
+l3leaf,DC1-Leaf1,,Ethernet1,192.168.250.41/31,spine,DC1-Spine1,,Ethernet1,192.168.250.40/31
+l3leaf,DC1-Leaf1,,Ethernet2,192.168.250.43/31,spine,DC1-Spine2,,Ethernet1,192.168.250.42/31
+l3leaf,DC1-Leaf2,,Ethernet1,192.168.250.45/31,spine,DC1-Spine1,,Ethernet2,192.168.250.44/31
+l3leaf,DC1-Leaf2,,Ethernet2,192.168.250.47/31,spine,DC1-Spine2,,Ethernet2,192.168.250.46/31
+l3leaf,DC1-Leaf3,,Ethernet1,192.168.250.49/31,spine,DC1-Spine1,,Ethernet3,192.168.250.48/31
+l3leaf,DC1-Leaf3,,Ethernet2,192.168.250.51/31,spine,DC1-Spine2,,Ethernet3,192.168.250.50/31
+l3leaf,DC1-Leaf4,,Ethernet1,192.168.250.53/31,spine,DC1-Spine1,,Ethernet4,192.168.250.52/31
+l3leaf,DC1-Leaf4,,Ethernet2,192.168.250.55/31,spine,DC1-Spine2,,Ethernet4,192.168.250.54/31

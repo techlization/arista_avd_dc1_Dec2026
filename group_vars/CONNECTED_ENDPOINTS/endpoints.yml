@@ -1,0 +1,116 @@
+---
+servers:
+  - name: PC1_T1_VRF1_VL110_10.10.110.10
+    adapters:
+      - endpoint_ports:
+          - eth0
+        switch_ports:
+          - Ethernet8
+        switches:
+          - DC1-Leaf1
+        vlans: 110
+        mode: access
+        spanning_tree_portfast: edge
+
+  - name: PC2_T2_VR1_VL210_20.10.210.10
+    adapters:
+      - endpoint_ports:
+          - eth0
+        switch_ports:
+          - Ethernet8
+        switches:
+          - DC1-Leaf2
+        vlans: 210
+        mode: access
+        spanning_tree_portfast: edge
+
+
+  - name: PC3_T2-VRF2-VL220-20.20.220.10
+    adapters:
+      - endpoint_ports:
+          - eth0
+        switch_ports:
+          - Ethernet8
+        switches:
+          - DC1-Leaf3
+        vlans: 220
+        mode: access
+        spanning_tree_portfast: edge
+        
+
+  - name: PC4_T1-VRF1-VL110-10.10.110.20
+    adapters:
+      - endpoint_ports:
+          - eth0
+        switch_ports:
+          - Ethernet8
+        switches:
+          - DC1-Leaf4
+        vlans: 110
+        mode: access
+        spanning_tree_portfast: edge
+   
+  - name: PC5_T1_VR2_VLAN120 10.20.120.10
+    adapters:
+      - endpoint_ports:
+          - eth0
+        switch_ports:
+          - Ethernet5
+        switches:
+          - DC1-Leaf4
+        vlans: 120
+        mode: access
+        spanning_tree_portfast: edge
+
+
+   
+  - name: Temp-Linux-Machine-vlan130
+    adapters:
+      - endpoint_ports:
+          - eth1
+        switch_ports:
+          - Ethernet6
+        switches:
+          - DC1-Leaf4
+        vlans: 130
+        mode: access
+        spanning_tree_portfast: edge
+
+  - name: Temp-Linux-Machine2-VLAN130
+    adapters:
+      - endpoint_ports:
+          - eth1
+        switch_ports:
+          - Ethernet5
+        switches:
+          - DC1-Leaf3
+        vlans: 130
+        mode: access
+        spanning_tree_portfast: edge
+
+
+
+  - name: Test_Jenkins-File9
+    adapters:
+      - endpoint_ports:
+          - eth0
+        switch_ports:
+          - Ethernet7
+        switches:
+          - DC1-Leaf4
+        vlans: 120
+        mode: access
+        spanning_tree_portfast: edge
+        
+
+  - name: INTERVRF_ROUTER
+    adapters:
+      - endpoint_ports:
+          - Gi0/0
+        switch_ports:
+          - Ethernet7
+        switches:
+          - DC1-Leaf1
+        vlans: 1101-1102,2201-2202
+        mode: trunk
+        spanning_tree_portfast: edge

@@ -1,0 +1,26 @@
+Node Type,Node,Serial Number,Node Interface,Peer Type,Peer Node,Peer Serial Number,Peer Interface,Node Interface Enabled
+l3leaf,DC1-Leaf1,,Ethernet1,spine,DC1-Spine1,,Ethernet1,True
+l3leaf,DC1-Leaf1,,Ethernet2,spine,DC1-Spine2,,Ethernet1,True
+l3leaf,DC1-Leaf1,,Ethernet7,server,INTERVRF_ROUTER,,Gi0/0,True
+l3leaf,DC1-Leaf1,,Ethernet8,server,PC1_T1_VRF1_VL110_10.10.110.10,,eth0,True
+l3leaf,DC1-Leaf2,,Ethernet1,spine,DC1-Spine1,,Ethernet2,True
+l3leaf,DC1-Leaf2,,Ethernet2,spine,DC1-Spine2,,Ethernet2,True
+l3leaf,DC1-Leaf2,,Ethernet8,server,PC2_T2_VR1_VL210_20.10.210.10,,eth0,True
+l3leaf,DC1-Leaf3,,Ethernet1,spine,DC1-Spine1,,Ethernet3,True
+l3leaf,DC1-Leaf3,,Ethernet2,spine,DC1-Spine2,,Ethernet3,True
+l3leaf,DC1-Leaf3,,Ethernet5,server,Temp-Linux-Machine2-VLAN130,,eth1,True
+l3leaf,DC1-Leaf3,,Ethernet8,server,PC3_T2-VRF2-VL220-20.20.220.10,,eth0,True
+l3leaf,DC1-Leaf4,,Ethernet1,spine,DC1-Spine1,,Ethernet4,True
+l3leaf,DC1-Leaf4,,Ethernet2,spine,DC1-Spine2,,Ethernet4,True
+l3leaf,DC1-Leaf4,,Ethernet5,server,PC5_T1_VR2_VLAN120 10.20.120.10,,eth0,True
+l3leaf,DC1-Leaf4,,Ethernet6,server,Temp-Linux-Machine-vlan130,,eth1,True
+l3leaf,DC1-Leaf4,,Ethernet7,server,Test_Jenkins-File9,,eth0,True
+l3leaf,DC1-Leaf4,,Ethernet8,server,PC4_T1-VRF1-VL110-10.10.110.20,,eth0,True
+spine,DC1-Spine1,,Ethernet1,l3leaf,DC1-Leaf1,,Ethernet1,True
+spine,DC1-Spine1,,Ethernet2,l3leaf,DC1-Leaf2,,Ethernet1,True
+spine,DC1-Spine1,,Ethernet3,l3leaf,DC1-Leaf3,,Ethernet1,True
+spine,DC1-Spine1,,Ethernet4,l3leaf,DC1-Leaf4,,Ethernet1,True
+spine,DC1-Spine2,,Ethernet1,l3leaf,DC1-Leaf1,,Ethernet2,True
+spine,DC1-Spine2,,Ethernet2,l3leaf,DC1-Leaf2,,Ethernet2,True
+spine,DC1-Spine2,,Ethernet3,l3leaf,DC1-Leaf3,,Ethernet2,True
+spine,DC1-Spine2,,Ethernet4,l3leaf,DC1-Leaf4,,Ethernet2,True
