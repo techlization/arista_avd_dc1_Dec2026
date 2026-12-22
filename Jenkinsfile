@@ -20,7 +20,7 @@ pipeline {
     stages {
         stage('Verify Checkout') {
             steps {
-                sh '''
+                sh '''#!/bin/bash
                     set -euo pipefail
                     pwd
                     git status -s
@@ -32,7 +32,7 @@ pipeline {
         stage('Build Intended Configs & Docs') {
             steps {
                 withCredentials([file(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS_FILE')]) {
-                    sh '''
+                    sh '''#!/bin/bash
                         set -euo pipefail
                         if [ -f "${AVD_VENV}" ]; then
                             . "${AVD_VENV}"
@@ -52,7 +52,7 @@ pipeline {
             }
             steps {
                 withCredentials([file(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS_FILE')]) {
-                    sh '''
+                    sh '''#!/bin/bash
                         set -euo pipefail
                         if [ -f "${AVD_VENV}" ]; then
                             . "${AVD_VENV}"
