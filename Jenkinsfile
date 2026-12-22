@@ -31,9 +31,13 @@ pipeline {
 
         stage('Build Intended Configs & Docs') {
             steps {
-                withCredentials([file(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS_FILE')]) {
+                withCredentials([string(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS')]) {
                     sh '''#!/bin/bash
                         set -euo pipefail
+                        VAULT_PASS_FILE="$(mktemp)"
+                        trap 'rm -f "${VAULT_PASS_FILE}"' EXIT
+                        printf '%s' "${VAULT_PASS}" > "${VAULT_PASS_FILE}"
+                        chmod 600 "${VAULT_PASS_FILE}"
                         if [ -f "${AVD_VENV}" ]; then
                             . "${AVD_VENV}"
                         fi
@@ -51,9 +55,13 @@ pipeline {
                 }
             }
             steps {
-                withCredentials([file(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS_FILE')]) {
+                withCredentials([string(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS')]) {
                     sh '''#!/bin/bash
                         set -euo pipefail
+                        VAULT_PASS_FILE="$(mktemp)"
+                        trap 'rm -f "${VAULT_PASS_FILE}"' EXIT
+                        printf '%s' "${VAULT_PASS}" > "${VAULT_PASS_FILE}"
+                        chmod 600 "${VAULT_PASS_FILE}"
                         if [ -f "${AVD_VENV}" ]; then
                             . "${AVD_VENV}"
                         fi
