@@ -8,10 +8,9 @@ pipeline {
     }
 
     environment {
-        REPO_DIR        = "/home/ansible/arista_avd_dc1_Dec2026"
-        AVD_VENV        = "/opt/avd-venv/bin/activate"
-        VAULT_CRED_ID   = "arista-avd-vault-pass"
-        DEPLOY_BRANCH   = "main"
+        AVD_VENV      = "/opt/avd-venv/bin/activate"
+        VAULT_CRED_ID = "arista-avd-vault-pass"
+        DEPLOY_BRANCH = "main"
     }
 
     triggers {
@@ -19,32 +18,27 @@ pipeline {
     }
 
     stages {
-        stage('Checkout & Sync Repo') {
+        stage('Verify Checkout') {
             steps {
-                dir("${REPO_DIR}") {
-                    sh '''
-                        set -euo pipefail
-                        git fetch --all --prune
-                        git checkout ${GIT_BRANCH:-${DEPLOY_BRANCH}}
-                        git pull --ff-only origin ${GIT_BRANCH:-${DEPLOY_BRANCH}}
-                        git log -1 --oneline
-                    '''
-                }
+                sh '''
+                    set -euo pipefail
+                    pwd
+                    git status -s
+                    git log -1 --oneline
+                '''
             }
         }
 
         stage('Build Intended Configs & Docs') {
             steps {
-                dir("${REPO_DIR}") {
-                    withCredentials([file(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS_FILE')]) {
-                        sh '''
-                            set -euo pipefail
-                            if [ -f "${AVD_VENV}" ]; then
-                                . "${AVD_VENV}"
-                            fi
-                            ansible-playbook -i inventory.yml build.yml --vault-password-file "${VAULT_PASS_FILE}"
-                        '''
-                    }
+                withCredentials([file(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS_FILE')]) {
+                    sh '''
+                        set -euo pipefail
+                        if [ -f "${AVD_VENV}" ]; then
+                            . "${AVD_VENV}"
+                        fi
+                        ansible-playbook -i inventory.yml build.yml --vault-password-file "${VAULT_PASS_FILE}"
+                    '''
                 }
             }
         }
@@ -57,16 +51,14 @@ pipeline {
                 }
             }
             steps {
-                dir("${REPO_DIR}") {
-                    withCredentials([file(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS_FILE')]) {
-                        sh '''
-                            set -euo pipefail
-                            if [ -f "${AVD_VENV}" ]; then
-                                . "${AVD_VENV}"
-                            fi
-                            ansible-playbook -i inventory.yml deploy.yml --vault-password-file "${VAULT_PASS_FILE}"
-                        '''
-                    }
+                withCredentials([file(credentialsId: "${VAULT_CRED_ID}", variable: 'VAULT_PASS_FILE')]) {
+                    sh '''
+                        set -euo pipefail
+                        if [ -f "${AVD_VENV}" ]; then
+                            . "${AVD_VENV}"
+                        fi
+                        ansible-playbook -i inventory.yml deploy.yml --vault-password-file "${VAULT_PASS_FILE}"
+                    '''
                 }
             }
         }
